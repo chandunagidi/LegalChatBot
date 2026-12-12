@@ -106,6 +106,16 @@
     "@aws-cdk/core:validateSnapshotRemovalPolicy": true,
     "@aws-cdk/custom-resources:logApiResponseDataPropertyTrueDefault": false,
     "@aws-cdk/customresources:installLatestAwsSdkDefault": false,
-    "@aws-cdk/s3-notifications:addS3TrustKeyPolicyForSnsSubscriptions": true
+    "@aws-cdk/s3-notifications:addS3TrustKeyPolicyForSnsSubscriptions": true,
+    "kb_id": "TSMEYEQUFF",
+    "model_arns": "arn:aws:bedrock:ap-southeast-2::foundation-model/qwen.qwen3-32b-v1:0",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "image_tag": "v3",
+    "allowed_cidr": "103.24.22.219/32",
+    "teardown_schedule_enabled": true,
+    "teardown_cron": "cron(0 23 * * ? *)",
+    "teardown_timezone": "Asia/Kolkata",
+    "teardown_on_idle": true,
+    "idle_minutes": 120
   }
 }

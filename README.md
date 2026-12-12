@@ -1,58 +1,31 @@
+# Legalbot: legal contract assistant on AWS
 
-# Welcome to your CDK Python project!
+Ask questions about CUAD contracts. Retrieval from a Bedrock Knowledge Base,
+answers from Qwen3, served by FastAPI on ECS Fargate behind an ALB.
 
-This is a blank project for CDK development with Python.
+| Folder | What it is |
+|---|---|
+| `app/` | The FastAPI service and chat page (`app/app/main.py`, `app/app/static/index.html`) and its Dockerfile |
+| `infra/` | AWS CDK (Python): network, endpoints, registry, roles, cluster, service, auto-teardown |
+| `_archive/` | The old Lambda + Function URL stack, kept for reference only. Not deployed |
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
-
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
-
-To manually create a virtualenv on MacOS and Linux:
-
-```
-$ python3 -m venv .venv
-```
-
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
-
-```
-$ source .venv/bin/activate
+## Build and push the image (ARM64, immutable tags)
+```bash
+cd app
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+REPO=$ACCOUNT.dkr.ecr.ap-southeast-2.amazonaws.com/legalbot-app
+aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin ${REPO%%/*}
+docker build --platform linux/arm64 -t $REPO:v4 . && docker push $REPO:v4
 ```
 
-If you are a Windows platform, you would activate the virtualenv like this:
-
+## Deploy, test, tear down
+```bash
+cd infra && source .venv/bin/activate
+cdk deploy LegalbotTeardown                      # once; free
+cdk deploy LegalbotEndpoints LegalbotService \
+  -c allowed_cidr=$(curl -s https://checkip.amazonaws.com)/32 -c image_tag=v4
+scripts/smoke_test.sh                            # 7 checks, exit 1 on failure
+cdk destroy LegalbotService LegalbotEndpoints    # or let the auto-teardown do it
 ```
-% .venv\Scripts\activate.bat
-```
-
-Once the virtualenv is activated, you can install the required dependencies.
-
-```
-$ pip install -r requirements.txt
-```
-
-At this point you can now synthesize the CloudFormation template for this code.
-
-```
-$ cdk synth
-```
-
-To add additional dependencies, for example other CDK libraries, just add
-them to your `requirements.txt` file and rerun the `python -m pip install -r requirements.txt`
-command.
-
-## Useful commands
-
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
-
-Enjoy!
+Hourly-billed: LegalbotService (ALB + tasks) and LegalbotEndpoints. The auto-teardown deletes
+both every night at 23:00 IST and after 2 idle hours (switches in `infra/cdk.json`).

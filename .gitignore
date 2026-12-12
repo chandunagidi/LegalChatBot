@@ -1,9 +1,11 @@
-*.swp
-__pycache__
-.pytest_cache
-.venv
-*.egg-info
-
-# CDK asset staging directory
-.cdk.staging
-cdk.out
+# shared
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+# CDK
+cdk.out/
+.cdk.staging/
+*.egg-info/
