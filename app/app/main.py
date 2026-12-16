@@ -87,10 +87,11 @@ def ask_model(question: str, context: str, contract: str) -> str:
     text = "".join(b["text"] for b in blocks if "text" in b)
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
+APP_VERSION = "v4"
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "version": APP_VERSION}
 
 
 @app.get("/")
